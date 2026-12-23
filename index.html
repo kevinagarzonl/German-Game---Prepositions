@@ -8,10 +8,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Präpo Trío</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:wght@400;600;800&family=Kalam:wght@400;700&display=swap">
 <style>
+@font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:400 800;font-display:swap;src:url(fonts/figtree.woff2) format("woff2")}
+@font-face{font-family:"Kalam";font-weight:400;font-display:swap;src:url(fonts/kalam-400.woff2) format("woff2")}
+@font-face{font-family:"Kalam";font-weight:700;font-display:swap;src:url(fonts/kalam-700.woff2) format("woff2")}
 /* Layout: one-screen game on a walnut desk; coral paper cards like the handwritten originals, cream answer chips, second slot = shape + color */
 :root{
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -195,6 +196,10 @@ mark{background:transparent;color:inherit;font-weight:800;box-shadow:inset 0 -.4
 .miss span:first-child{color:var(--muted);min-width:0}
 .miss span:last-child{font-weight:800;text-align:right}
 .row{display:flex;gap:10px}.row>*{flex:1}
+.home .notice{color:var(--fg);font-size:16px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{border:2px solid var(--cream);border-radius:14px;padding:16px 10px;font-weight:800;font-size:16px}
+.linkbtn{align-self:flex-start;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 
 /* ---------- learn mode ---------- */
 .learn{display:flex;flex-direction:column;gap:14px;padding-bottom:6px}
@@ -255,6 +260,7 @@ mark{background:transparent;color:inherit;font-weight:800;box-shadow:inset 0 -.4
 <div id="app"></div>
 <div id="sheet" hidden></div>
 
+<script src="js/telemetry.js"></script>
 <script>
 /* =========================================================
    DATA · MODO 1 · PRÄPOSITIONEN
@@ -666,7 +672,14 @@ const STR = {
   mySet:"Mi set",myCards:"Mis tarjetas",changeSet:"Cambiar set · 10, 20 o 30 verbos",amount:"CANTIDAD",randomFrom:"ELEGIDOS AL AZAR DE",
   my10:"Mis 10 tarjetas",newSet:"Nuevo set",cards:"Tarjetas",list:"Lista",playSet:"Jugar con este set",flipHint:"Toca para voltear · desliza para avanzar",
   listen:"🔈 Escuchar",review:"REPASO",reviewToday:n=>`Para repasar hoy: ${n} ${n===1?"verbo":"verbos"} de sets anteriores. Entran solos cuando juegas con Mi set.`,
-  newSetToast:n=>`Set nuevo: ${n} verbos`,mineToast:"Set: mis 10 tarjetas",all:"Todo",sound:"Sonido",flip:"Voltear tarjeta",prev:"Anterior",nextCard:"Siguiente"},
+  newSetToast:n=>`Set nuevo: ${n} verbos`,mineToast:"Set: mis 10 tarjetas",all:"Todo",sound:"Sonido",flip:"Voltear tarjeta",prev:"Anterior",nextCard:"Siguiente",
+  askHead:"¿Me ayudas a mejorar el juego?",askText:"Si aceptas, guardo cómo juegas: verbos, aciertos, tiempos y visitas, con un código al azar. También las partidas que ya jugaste en este dispositivo. Sin nombre ni correo. Los datos están en Alemania y se borran a los 12 meses. Puedes borrarlos cuando quieras.",
+  askYes:"Sí, acepto",askNo:"No, solo jugar",privacy:"Privacidad",back:"Volver",
+  privWhat:"Qué se guarda",privWhatText:"Solo si aceptas: verbos practicados, aciertos, tiempos, visitas, idioma y por qué enlace llegaste, con un código al azar. Sin nombre, correo ni dirección IP. Si dices que no, solo sumo uno a un contador de respuestas.",
+  privWhy:"Para qué",privWhyText:"Para saber si el juego sirve, mejorarlo y mostrar los resultados, sin identificar a nadie, en talleres sobre cómo probar ideas.",
+  privWhere:"Dónde y cuánto tiempo",privWhereText:"En Microsoft Azure, en Alemania, durante 12 meses. Puedes borrarlos antes con el botón de abajo.",
+  privWho:"Responsable",privYes:"Ahora mismo: guardo cómo juegas.",privNo:"Ahora mismo: no guardo cómo juegas.",
+  privStop:"Dejar de guardar",privStart:"Empezar a guardar",privDelete:"Borrar mis datos",privDeleted:"Datos borrados",privFailed:"No se pudo borrar. Inténtalo con conexión."},
  en:{pickSub:"A game to memorize German verbs. Choose what you want to practice.",pickHead:"MODE",verbs:"verbs",changeMode:"Change mode",modeLbl:"MODE",
   learnBtn:"Learn · My set",learnSub:"Review the cards or build a new random set of 10, 20 or 30 verbs.",reviewShort:"review",
   level:"LEVEL",deck:"DECK",multHead:"STREAK MULTIPLIER · ONE MISTAKE RESETS IT",start:"start",inRow:"in a row",record:"BEST SCORE",bestStreak:"BEST STREAK",
@@ -677,7 +690,14 @@ const STR = {
   mySet:"My set",myCards:"My cards",changeSet:"Change set · 10, 20 or 30 verbs",amount:"AMOUNT",randomFrom:"RANDOMLY PICKED FROM",
   my10:"My 10 cards",newSet:"New set",cards:"Cards",list:"List",playSet:"Play with this set",flipHint:"Tap to flip · swipe to move on",
   listen:"🔈 Listen",review:"REVIEW",reviewToday:n=>`Due for review today: ${n} ${n===1?"verb":"verbs"} from earlier sets. They join automatically when you play My set.`,
-  newSetToast:n=>`New set: ${n} verbs`,mineToast:"Set: my 10 cards",all:"All",sound:"Sound",flip:"Flip card",prev:"Previous",nextCard:"Next"}
+  newSetToast:n=>`New set: ${n} verbs`,mineToast:"Set: my 10 cards",all:"All",sound:"Sound",flip:"Flip card",prev:"Previous",nextCard:"Next",
+  askHead:"Will you help me improve the game?",askText:"If you agree, I store how you play: verbs, correct answers, times and visits, under a random code. Also the rounds you already played on this device. No name and no email. The data is in Germany and is deleted after 12 months. You can delete it at any time.",
+  askYes:"Yes, I agree",askNo:"No, just play",privacy:"Privacy",back:"Back",
+  privWhat:"What is stored",privWhatText:"Only if you agree: verbs practiced, correct answers, times, visits, language and which link brought you here, under a random code. No name, email or IP address. If you say no, I only add one to a count of answers.",
+  privWhy:"What for",privWhyText:"To learn whether the game works, improve it and show the results, without identifying anyone, in workshops about testing ideas.",
+  privWhere:"Where and how long",privWhereText:"On Microsoft Azure, in Germany, for 12 months. You can delete it earlier with the button below.",
+  privWho:"Responsible",privYes:"Right now: I store how you play.",privNo:"Right now: I do not store how you play.",
+  privStop:"Stop storing",privStart:"Start storing",privDelete:"Delete my data",privDeleted:"Data deleted",privFailed:"Could not delete. Try again when online."}
 };
 
 /* ======================= STATE & STORAGE ======================= */
@@ -734,13 +754,25 @@ function dueReviews(tp){
   return TOPICS[tp].items.filter(v=>{ const s=SRS[tp][v.k]; return s && s.b>=1 && s.d<=now && !inSet.has(v.k); });
 }
 
-/* event log local (solo en este dispositivo; base para la analítica del Sprint 2) */
-let LOG = LS.get("praepo-trio-log",[]); if(!Array.isArray(LOG)) LOG=[];
-function logEv(ev,x={}){
-  LOG.push(Object.assign({t:Date.now(),sid:S.sid||null,ev,tp:S.topic,lv:S.level,dk:S.deck,lang:S.lang},x));
-  if(LOG.length>3000) LOG=LOG.slice(-3000);
-  LS.set("praepo-trio-log",LOG);
+/* medición: solo con permiso del jugador (js/telemetry.js). Sin dirección de API no se mide ni se pregunta. */
+const API_URL = {"localhost":"http://localhost:7071/api","kevinagarzonl.github.io":""}[location.hostname] || "";
+const PRIVACY_CONTACT = ""; /* nombre y contacto del responsable: obligatorio antes de publicar */
+const newId = () => crypto.randomUUID ? crypto.randomUUID()
+  : "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+let store=null; try{ store=window.localStorage; }catch(e){}
+const TM = API_URL && window.Telemetry ? Telemetry.create({storage:store,fetch:(...a)=>fetch(...a),now:Date.now,uuid:newId,baseUrl:API_URL,
+  source:new URLSearchParams(location.search).get("src")||"directo",version:"3"}) : null;
+const askConsent = () => !!TM && TM.available() && TM.consent()===null;
+function decide(yes){
+  TM.setConsent(yes, LS.get("praepo-trio-log",[])||[]);
+  try{ localStorage.removeItem("praepo-trio-log"); }catch(e){}
 }
+function logEv(ev,x={}){
+  if(TM) TM.track(ev, Telemetry.fromLog({sid:S.sid||null,tp:S.topic,lv:S.level,dk:S.deck,lang:S.lang,...x}));
+}
+let studying=false;
+function startStudy(){ if(!studying){ studying=true; logEv("study_start"); } }
+function endStudy(){ if(studying){ studying=false; logEv("study_end"); } }
 
 const deckList = (d,tp=S.topic) => d==="set"
   ? S.sets[tp].keys.map(k=>TOPICS[tp].by[k]).filter(Boolean)
@@ -810,6 +842,7 @@ const app=document.getElementById("app"), sheet=document.getElementById("sheet")
 const cur = () => TP().by[S.cur];
 
 function startGame(){
+  endStudy();
   Object.assign(S,{screen:"play",phase:"pick",queue:[],score:0,streak:0,maxStreak:0,lives:3,hits:0,answered:0,missed:[],cur:null,last:null,reviewKeys:[],
     sid:Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
   shown=0; logEv("session_start"); sfx.start(); nextTurn();
@@ -879,7 +912,9 @@ function endGame(reason){
 /* ======================= RENDER ======================= */
 function render(){
   document.documentElement.lang = S.lang;
-  if(S.screen==="topics") renderTopics();
+  if(askConsent()) renderConsent();
+  else if(S.screen==="topics") renderTopics();
+  else if(S.screen==="privacy") renderPrivacy();
   else if(S.screen==="home") renderHome();
   else if(S.screen==="learn") renderLearn();
   else if(S.screen==="play") renderPlay();
@@ -902,6 +937,30 @@ function renderTopics(){
           <span><b>${T.name}</b><span>${tx(T.sub)} · ${T.items.length} ${t("verbs")}</span></span></button>`).join("")}
       </div>
     </div>
+    ${TM&&TM.available()?`<button class="linkbtn" data-act="privacy">${t("privacy")}</button>`:""}
+  </div>`;
+}
+
+function renderConsent(){
+  app.innerHTML=`
+  <div class="home">
+    <div class="hud" style="padding:0">${logo}<div class="topright">${langSeg()}</div></div>
+    <h1>${t("askHead")}</h1>
+    <p class="notice">${t("askText")}</p>
+    <div class="choices"><button class="choice" data-act="consent" data-v="yes">${t("askYes")}</button><button class="choice" data-act="consent" data-v="no">${t("askNo")}</button></div>
+  </div>`;
+}
+
+function renderPrivacy(){
+  const on=TM.consent()==="yes", block=(h,p)=>`<div><div class="sec-h">${t(h).toUpperCase()}</div><p class="notice">${p}</p></div>`;
+  app.innerHTML=`
+  <div class="home">
+    <div class="hud" style="padding:0"><button class="back" data-act="topics">← ${t("back")}</button><div class="topright">${langSeg()}</div></div>
+    <h1>${t("privacy")}</h1>
+    ${block("privWhat",t("privWhatText"))}${block("privWhy",t("privWhyText"))}${block("privWhere",t("privWhereText"))}
+    ${block("privWho",PRIVACY_CONTACT||"⚠ [ pendiente ]")}
+    <p class="notice"><b>${t(on?"privYes":"privNo")}</b></p>
+    <div class="choices"><button class="choice" data-act="consent" data-v="${on?"no":"yes"}">${t(on?"privStop":"privStart")}</button>${TM.hasData()?`<button class="choice" data-act="forget">${t("privDelete")}</button>`:""}</div>
   </div>`;
 }
 
@@ -1091,10 +1150,13 @@ function onAct(e){
     case "lang": S.lang=val; LS.set("praepo-trio-lang",val); sfx.tap(); render(); break;
     case "topic": S.topic=val; S.screen="home"; S.li=0; S.lf=false; sfx.start(); render(); break;
     case "topics": S.screen="topics"; sfx.tap(); render(); break;
+    case "privacy": S.screen="privacy"; sfx.tap(); render(); break;
+    case "consent": decide(val==="yes"); sfx.tap(); render(); break;
+    case "forget": b.disabled=true; TM.forget().then(ok=>{ toast(t(ok?"privDeleted":"privFailed")); render(); }); break;
     case "level": S.level=+val; sfx.tap(); render(); break;
     case "deck": S.deck=val; sfx.tap(); render(); break;
     case "play": startGame(); break;
-    case "menu": endSession("quit"); S.screen="home"; sheet.hidden=true; sfx.tap(); render(); break;
+    case "menu": endStudy(); endSession("quit"); S.screen="home"; sheet.hidden=true; sfx.tap(); render(); break;
     case "next": sfx.tap(); afterSheet(); break;
     case "verb": case "a": case "b":
       if(S.phase!=="pick") return;
@@ -1104,7 +1166,7 @@ function onAct(e){
     case "clear":
       if(S.phase!=="pick" || !S.pick[val]) return;
       S.pick[val]=null; sfx.tap(); updatePicks(); break;
-    case "learn": endSession("quit"); S.screen="learn"; S.lf=false; sheet.hidden=true; sfx.tap(); render(); break;
+    case "learn": endSession("quit"); S.screen="learn"; S.lf=false; sheet.hidden=true; startStudy(); sfx.tap(); render(); break;
     case "size": S.sets[S.topic].size=+val; saveSets(); sfx.tap(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b)); break;
     case "src": S.sets[S.topic].src=val; saveSets(); sfx.tap(); b.parentElement.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b)); break;
     case "newset": newSet(); sfx.level(); burst(innerWidth/2,innerHeight*.35,70,TIER_COLORS); render(); toast(t("newSetToast",S.sets[S.topic].keys.length)); break;
@@ -1132,6 +1194,8 @@ app.addEventListener("pointerup",e=>{
   if(sx===null) return; const dx=e.clientX-sx, dy=e.clientY-sy; sx=null;
   if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)){ swiped=true; lmove(dx<0?1:-1); setTimeout(()=>swiped=false,350); }
 });
+
+if(TM) document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") TM.hidden(); else TM.visible(); });
 
 /* ======================= BOOT ======================= */
 function start(data){
