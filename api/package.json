@@ -1,0 +1,13 @@
+{
+  "name": "praepo-trio-api",
+  "private": true,
+  "main": "src/functions/index.js",
+  "scripts": { "dev": "node dev-server.js" },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1",
+    "pg": "^8.23.1"
+  }
+}
