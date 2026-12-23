@@ -1,0 +1,10 @@
+{
+  "name": "game-german-prepositions",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"db/test/*.test.js\" \"api/test/*.test.js\" \"js/test/*.test.js\""
+  },
+  "devDependencies": {
+    "pg": "^8.23.1"
+  }
+}
