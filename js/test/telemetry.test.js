@@ -16,7 +16,7 @@ function setup({ storage = fakeStorage(), status = 202, source = 'curso' } = {})
   env.fetch = async (url, opts) => {
     if (env.gate) await env.gate;
     if (env.status === 'offline') throw new TypeError('Failed to fetch');
-    env.calls.push({ path: url.replace('http://api', ''), body: JSON.parse(opts.body), keepalive: opts.keepalive });
+    env.calls.push({ path: url.replace('http://api', ''), body: JSON.parse(opts.body), keepalive: opts.keepalive, headers: opts.headers });
     return { ok: env.status < 300, status: env.status };
   };
   env.make = () => Telemetry.create({ storage, fetch: env.fetch, now: () => env.clock, uuid: randomUUID, baseUrl: 'http://api', source, version: '3' });
@@ -231,4 +231,13 @@ test('el primer canal se conserva', async () => {
   const later = Telemetry.create({ storage: env.storage, fetch: env.fetch, now: () => env.clock, uuid: randomUUID, baseUrl: 'http://api', source: 'hhl', version: '3' });
   env.calls.length = 0; later.track('answer', {}); await later.flush();
   assert.equal(env.calls[0].body.source, 'curso');
+});
+
+test('agrega la llave pública a cada envío', async () => {
+  const env = setup();
+  const t = Telemetry.create({ storage: env.storage, fetch: env.fetch, now: () => env.clock, uuid: randomUUID, baseUrl: 'http://api', headers: { apikey: 'publica' }, source: 'curso', version: '3' });
+  t.setConsent(true, []);
+  await t.flush(); await settle();
+  assert.ok(env.calls.length >= 2);
+  for (const c of env.calls) assert.deepEqual(c.headers, { 'content-type': 'application/json', apikey: 'publica' });
 });

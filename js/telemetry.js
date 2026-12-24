@@ -18,7 +18,7 @@
     return { session_id: sid ?? null, topic: tp ?? null, level: lv ?? null, deck: dk ?? null, lang: lang ?? null, verb_key: k ?? null, ...rest };
   }
 
-  function create({ storage, fetch, now, uuid, baseUrl, source, version }) {
+  function create({ storage, fetch, now, uuid, baseUrl, headers = {}, source, version }) {
     let sending = null;
     let next = null;
     let forgetting = false;
@@ -45,7 +45,7 @@
     function post(path, body) {
       const text = JSON.stringify(body);
       return fetch(baseUrl + path, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: text, keepalive: text.length < KEEPALIVE_LIMIT,
+        method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: text, keepalive: text.length < KEEPALIVE_LIMIT,
       });
     }
 
