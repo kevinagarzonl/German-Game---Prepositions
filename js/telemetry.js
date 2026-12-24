@@ -5,7 +5,7 @@
     consent: 'praepo-trio-consent', player: 'praepo-trio-player', source: 'praepo-trio-source',
     outbox: 'praepo-trio-outbox', visit: 'praepo-trio-visit',
   };
-  const MAX_WAITING = 2000;
+  const MAX_WAITING = 3100;
   const BATCH = 100;
   const SEND_EVERY = 10;
   const VISIT_GAP = 30 * 60 * 1000;

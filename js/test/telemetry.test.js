@@ -215,13 +215,13 @@ test('forget espera a que termine un envío en curso', async () => {
   assert.equal(env.calls.at(-1).path, '/forget');
 });
 
-test('la espera guarda como máximo 2000 eventos', async () => {
+test('la espera guarda como máximo 3100 eventos', async () => {
   const { env, t } = await accepted();
   env.status = 'offline';
-  const old = Array.from({ length: 1999 }, (_, i) => ({ event_id: String(i) }));
+  const old = Array.from({ length: 3099 }, (_, i) => ({ event_id: String(i) }));
   env.storage.setItem('praepo-trio-outbox', JSON.stringify(old));
   t.track('answer', {}); t.track('answer', {});
-  assert.equal(env.waiting().length, 2000);
+  assert.equal(env.waiting().length, 3100);
   assert.equal(env.waiting()[0].event_id, '1');
 });
 
@@ -240,4 +240,11 @@ test('agrega la llave pública a cada envío', async () => {
   await t.flush(); await settle();
   assert.ok(env.calls.length >= 2);
   for (const c of env.calls) assert.deepEqual(c.headers, { 'content-type': 'application/json', apikey: 'publica' });
+});
+
+test('importa completo el historial más largo que guardaba la versión anterior', async () => {
+  const env = setup({ status: 'offline' }), t = env.make();
+  t.setConsent(true, Array.from({ length: 3000 }, (_, i) => ({ t: env.clock - i, ev: 'answer', k: 'warten' })));
+  await t.flush(); await settle();
+  assert.equal(env.waiting().filter((e) => e.imported).length, 3000);
 });

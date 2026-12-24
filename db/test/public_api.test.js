@@ -77,3 +77,12 @@ test('con el tope diario lleno responde 429 y no guarda', async () => {
   await assert.rejects(send(late, [event()]), { code: 'PT429' });
   assert.equal(await count(late), 0);
 });
+test('con la base llena no guarda más, pero sí deja borrar', async () => {
+  const p = randomUUID();
+  await pg.db.query('truncate app.events');
+  await send(p, [event()]);
+  await pg.db.query(`create or replace function app.max_bytes() returns bigint language sql as 'select 1::bigint'`);
+  await assert.rejects(send(randomUUID(), [event()]), { code: 'PT429' });
+  await anon.query('select public.forget(player_id => $1)', [p]);
+  assert.equal(await count(p), 0);
+});

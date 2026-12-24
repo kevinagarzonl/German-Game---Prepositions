@@ -1,4 +1,7 @@
 -- The door for the game on Supabase. A visitor (role anon) can call three functions and nothing else.
+-- New data stops here (300 MB). The free plan allows 500 MB; the margin keeps deleting possible.
+create function app.max_bytes() returns bigint language sql as 'select 300000000::bigint';
+
 alter table app.sources enable row level security;
 alter table app.players enable row level security;
 alter table app.events enable row level security;
@@ -25,8 +28,9 @@ begin
     raise exception 'event';
   end if;
   -- Anyone can send fake data to a public address. This keeps the free plan from filling up.
-  if (select count(*) from app.events s where s.server_ts > now() - interval '1 day') >= 20000 then
-    raise sqlstate 'PT429' using message = 'daily limit';
+  if (select count(*) from app.events s where s.server_ts > now() - interval '1 day') >= 20000
+    or pg_total_relation_size('app.events') + pg_total_relation_size('app.players') > app.max_bytes() then
+    raise sqlstate 'PT429' using message = 'limit reached';
   end if;
   return app.ingest($1, $2, $3);
 end;
