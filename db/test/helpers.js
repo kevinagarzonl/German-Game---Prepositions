@@ -31,11 +31,11 @@ const freePort = () => new Promise((resolve, reject) => {
   });
 });
 
-async function startDb() {
+async function startDb({ port: fixedPort, withViews = true } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'praepo-pg-'));
   const data = path.join(dir, 'data');
   const quiet = { stdio: 'ignore' };
-  const port = await freePort();
+  const port = fixedPort || await freePort();
   execFileSync(pgBin('initdb'), ['-D', data, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--no-sync'], quiet);
   execFileSync(pgBin('pg_ctl'), ['-D', data, '-w', '-l', path.join(dir, 'log'), '-o', `-p ${port} -c listen_addresses=127.0.0.1 -c fsync=off`, 'start'], quiet);
   const connect = (user) => new Pool({ host: '127.0.0.1', port, user, database: 'postgres' });
@@ -43,7 +43,7 @@ async function startDb() {
   const pools = [db];
   const files = ['001_schema.sql', '002_role.sql'].map((f) => path.join(DB_DIR, f));
   const views = path.join(DB_DIR, 'views');
-  if (fs.existsSync(views)) files.push(...fs.readdirSync(views).filter((f) => f.endsWith('.sql')).sort().map((f) => path.join(views, f)));
+  if (withViews && fs.existsSync(views)) files.push(...fs.readdirSync(views).filter((f) => f.endsWith('.sql')).sort().map((f) => path.join(views, f)));
   async function stop() {
     await Promise.all(pools.map((p) => p.end()));
     execFileSync(pgBin('pg_ctl'), ['-D', data, '-m', 'immediate', '-w', 'stop'], quiet);

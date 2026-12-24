@@ -2,6 +2,7 @@
   "name": "game-german-prepositions",
   "private": true,
   "scripts": {
+    "practice": "node db/practice.js",
     "test": "node --test \"db/test/*.test.js\" \"api/test/*.test.js\" \"js/test/*.test.js\""
   },
   "devDependencies": {

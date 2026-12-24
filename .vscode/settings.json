@@ -1,0 +1,16 @@
+{
+  "sqltools.connections": [
+    {
+      "name": "Praepo practica",
+      "driver": "PostgreSQL",
+      "connectionMethod": "Server and Port",
+      "server": "127.0.0.1",
+      "port": 5544,
+      "database": "postgres",
+      "username": "postgres",
+      "password": ""
+    }
+  ],
+  "mssql.intelliSense.enableIntelliSense": false,
+  "mssql.intelliSense.enableErrorChecking": false
+}
