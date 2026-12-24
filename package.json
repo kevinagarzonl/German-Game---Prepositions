@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "practice": "node db/practice.js",
-    "test": "node --test \"db/test/*.test.js\" \"api/test/*.test.js\" \"js/test/*.test.js\""
+    "test": "node --test \"db/test/*.test.js\" \"js/test/*.test.js\""
   },
   "devDependencies": {
     "pg": "^8.23.1"

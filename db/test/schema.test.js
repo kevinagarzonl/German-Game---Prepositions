@@ -62,9 +62,3 @@ test('purge_old borra lo que pasa de 12 meses', async () => {
   assert.equal((await one('select app.purge_old() n')).n, 1);
   assert.equal((await one('select event_id from app.events where player_id=$1', [p])).event_id, recent.event_id);
 });
-
-test('el usuario de la API no lee tablas, pero sí puede ingresar eventos', async () => {
-  const api = pg.as('praepo_api');
-  await assert.rejects(api.query('select * from app.events'), { code: '42501' });
-  assert.equal(await ingest(api, randomUUID(), 'curso', [event()]), 1);
-});

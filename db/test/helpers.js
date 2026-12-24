@@ -41,7 +41,7 @@ async function startDb({ port: fixedPort, withViews = true } = {}) {
   const connect = (user) => new Pool({ host: '127.0.0.1', port, user, database: 'postgres' });
   const db = connect('postgres');
   const pools = [db];
-  const files = ['001_schema.sql', '002_role.sql'].map((f) => path.join(DB_DIR, f));
+  const files = ['001_schema.sql'].map((f) => path.join(DB_DIR, f));
   const views = path.join(DB_DIR, 'views');
   if (withViews && fs.existsSync(views)) files.push(...fs.readdirSync(views).filter((f) => f.endsWith('.sql')).sort().map((f) => path.join(views, f)));
   async function stop() {

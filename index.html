@@ -755,9 +755,9 @@ function dueReviews(tp){
 }
 
 /* medición: solo con permiso del jugador (js/telemetry.js). Sin dirección de API no se mide ni se pregunta. */
-const API_URL = ["localhost"].includes(location.hostname) ? "https://mlwncucscmagnetsbifv.supabase.co/rest/v1/rpc" : ""; /* al publicar: añadir "kevinagarzonl.github.io" */
+const API_URL = ["localhost","kevinagarzonl.github.io"].includes(location.hostname) ? "https://mlwncucscmagnetsbifv.supabase.co/rest/v1/rpc" : "";
 const API_KEY = "sb_publishable_Xa9FzKmTPBlJ4PaEfKhTIA_NFWxlwZb"; /* llave pública: solo abre events, consent y forget */
-const PRIVACY_CONTACT = ""; /* nombre y contacto del responsable: obligatorio antes de publicar */
+const PRIVACY_CONTACT = "Kevin Andres Garzon Lopez · kagarzonl@unal.edu.co";
 const newId = () => crypto.randomUUID ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
 let store=null; try{ store=window.localStorage; }catch(e){}
