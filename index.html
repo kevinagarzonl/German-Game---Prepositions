@@ -755,12 +755,13 @@ function dueReviews(tp){
 }
 
 /* medición: solo con permiso del jugador (js/telemetry.js). Sin dirección de API no se mide ni se pregunta. */
-const API_URL = {"localhost":"http://localhost:7071/api","kevinagarzonl.github.io":""}[location.hostname] || "";
+const API_URL = ["localhost"].includes(location.hostname) ? "https://mlwncucscmagnetsbifv.supabase.co/rest/v1/rpc" : ""; /* al publicar: añadir "kevinagarzonl.github.io" */
+const API_KEY = "sb_publishable_Xa9FzKmTPBlJ4PaEfKhTIA_NFWxlwZb"; /* llave pública: solo abre events, consent y forget */
 const PRIVACY_CONTACT = ""; /* nombre y contacto del responsable: obligatorio antes de publicar */
 const newId = () => crypto.randomUUID ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
 let store=null; try{ store=window.localStorage; }catch(e){}
-const TM = API_URL && window.Telemetry ? Telemetry.create({storage:store,fetch:(...a)=>fetch(...a),now:Date.now,uuid:newId,baseUrl:API_URL,
+const TM = API_URL && window.Telemetry ? Telemetry.create({storage:store,fetch:(...a)=>fetch(...a),now:Date.now,uuid:newId,baseUrl:API_URL,headers:{apikey:API_KEY},
   source:new URLSearchParams(location.search).get("src")||"directo",version:"3"}) : null;
 const askConsent = () => !!TM && TM.available() && TM.consent()===null;
 function decide(yes){
